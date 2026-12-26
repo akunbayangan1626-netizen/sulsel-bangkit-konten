@@ -3,6 +3,7 @@
 // video.js mengekspor [{d:detik, bg:'navy|red|gold|cloth', html}]. Elemen dengan data-t (detik mulai) dan data-a
 // Narasi: isi say:['kalimat',...] dan buat html sebagai fungsi (p)=>... ; p[i] = detik mulai kalimat ke-i. Durasi adegan mengikuti narasi.
 // Perlu variabel SUARA=<folder dari siapkan-suara.sh>.
+// polos:true menghilangkan pola tenun di latar (pakai saat membahas motif asli, dan untuk topik yang bukan kain).
 // (up|left|right|pop|slam|stamp|grow) masuk otomatis dan diberi efek suara. data-count="2026" menghitung naik.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),{execFileSync:x}=require('child_process');
 const OUT=path.resolve(process.argv[2])+'/',W=path.resolve(process.argv[3])+'/',PRE=process.argv[4];fs.mkdirSync(W,{recursive:true});
@@ -36,7 +37,7 @@ const page=(scenes)=>{
  window.draw=T0=>{let k=st.length-1;while(k&&T0<st[k])k--;const s=scenes[k],t=T0-st[k];
   g.fillStyle=B[s.bg];g.fillRect(0,0,1080,1920);
   if(s.bg=='cloth'){const rows=out(t/2.1)*50;cells(t,rows,1,0);if(rows<48.5){const j=Math.floor(rows),f=rows-j,xx=(j%2?1-f:f)*1080;g.fillStyle='#f8efdc';g.beginPath();g.ellipse(xx,j*C+20,90,20,0,0,7);g.fill();g.fillStyle='#b7221c';g.fillRect(xx-45,j*C+12,90,16)}}
-  else{g.save();g.translate(0,-(T0*46%(14*C)));for(const y of[0,14*C,28*C,42*C,56*C]){g.save();g.translate(0,y);g.globalAlpha=s.bg=='navy'?.1:.13;for(let j=0;j<14;j++)for(let i=0;i<27;i++){g.fillStyle=col(i,j);g.fillRect(i*C,j*C,C-1,C-1)}g.restore()}g.restore();
+  else{if(!s.polos){g.save();g.translate(0,-(T0*46%(14*C)));for(const y of[0,14*C,28*C,42*C,56*C]){g.save();g.translate(0,y);g.globalAlpha=s.bg=='navy'?.1:.13;for(let j=0;j<14;j++)for(let i=0;i<27;i++){g.fillStyle=col(i,j);g.fillRect(i*C,j*C,C-1,C-1)}g.restore()}g.restore()}
    for(const y of[0,1840])for(let i=0;i<28;i++)for(let j=0;j<2;j++){const q=(i+j+Math.floor(T0*4))%4;g.fillStyle=['#f2b13a','#b7221c','#f8efdc','#1a1014'][q];g.fillRect(i*C,y+j*C,C-2,C-2)}}
   const last=k==scenes.length-1;els.forEach((e,i)=>e.style.display=i==k?'flex':'none');
   const z=1+.035*t/s.d;els[k].style.transform=`scale(${z})`;
